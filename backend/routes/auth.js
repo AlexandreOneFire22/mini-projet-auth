@@ -229,5 +229,39 @@ router.get(
   }
 );
 
+router.get(
+  '/github',
+  passport.authenticate('github', { session: false })
+);
+
+router.get(
+  '/github/callback',
+  passport.authenticate('github', {
+    session: false,
+    failureRedirect: `${process.env.FRONTEND_URL}/login?error=oauth_failed`
+  }),
+  (req, res) => {
+    const token = generateToken(req.user._id);
+    res.redirect(`${process.env.FRONTEND_URL}/auth/callback?token=${token}`);
+  }
+);
+
+router.get(
+  '/discord',
+  passport.authenticate('discord', { session: false })
+);
+
+router.get(
+  '/discord/callback',
+  passport.authenticate('discord', {
+    session: false,
+    failureRedirect: `${process.env.FRONTEND_URL}/login?error=oauth_failed`
+  }),
+  (req, res) => {
+    const token = generateToken(req.user._id);
+    res.redirect(`${process.env.FRONTEND_URL}/auth/callback?token=${token}`);
+  }
+);
+
 
 module.exports = router;

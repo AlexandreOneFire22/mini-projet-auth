@@ -51,6 +51,14 @@
       Se connecter avec Google
     </button>
 
+    <button @click="signInWithGithub" type="button" class="github-btn">
+      Se connecter avec GitHub
+    </button>
+
+    <button @click="signInWithDiscord" type="button" class="discord-btn">
+      Se connecter avec Discord
+    </button>
+
     <div class="jwt-info">
       <h3>💡 Démo JWT</h3>
       <p>
@@ -110,6 +118,12 @@ export default {
     signInWithGoogle() {
       // Redirection vers le backend qui initie OAuth
       window.location.href = `${import.meta.env.VITE_API_URL}/auth/google`
+    },
+    signInWithGithub() {
+      window.location.href = `${import.meta.env.VITE_API_URL}/auth/github`
+    },
+    signInWithDiscord() {
+      window.location.href = `${import.meta.env.VITE_API_URL}/auth/discord`
     }
   }
 }
@@ -186,4 +200,37 @@ export default {
   line-height: 1.6;
   font-size: 0.95rem;
 }
+
+.github-btn,
+.discord-btn {
+  width: 100%;
+  margin-top: 1rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: 0.2s;
+}
+
+.github-btn {
+  background: #24292e;
+  color: white;
+}
+
+.github-btn:hover {
+  background: #1b1f23;
+}
+
+.discord-btn {
+  background: #5865f2;
+  color: white;
+}
+
+.discord-btn:hover {
+  background: #4752c4;
+}
+
+
 </style>

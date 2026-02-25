@@ -1,6 +1,8 @@
 const passport = require('passport');
 const GoogleStrategy = require('passport-google-oauth20').Strategy;
 const { findUserByGoogleId, createUserFromGoogle } = require('../models/User');
+const GitHubStrategy = require('passport-github2').Strategy;
+const DiscordStrategy = require('passport-discord').Strategy;
 
 // =============================================================================
 // TODO 1: Configuration de la stratégie Google OAuth 2.0
@@ -72,5 +74,101 @@ passport.use(
   )
 );
 
+passport.use(
+  new GitHubStrategy(
+    {
+      clientID: process.env.GITHUB_CLIENT_ID,
+      clientSecret: process.env.GITHUB_CLIENT_SECRET,
+      callbackURL: process.env.GITHUB_CALLBACK_URL,
+      scope: ['user:email'],
+      passReqToCallback: true
+    },
+    async (req, accessToken, refreshToken, profile, done) => {
+      try {
+        const db = req.app.locals.db;
+
+        let user = await db.collection('users').findOne({
+          githubId: profile.id
+        });
+
+        if (!user) {
+          const email =
+            profile.emails && profile.emails[0]
+              ? profile.emails[0].value
+              : null;
+
+          const result = await db.collection('users').insertOne({
+            githubId: profile.id,
+            email: email ? email.toLowerCase() : null,
+            name: profile.displayName || profile.username,
+            picture: profile.photos?.[0]?.value || null,
+            provider: 'github',
+            createdAt: new Date()
+          });
+
+          user = {
+            _id: result.insertedId,
+            githubId: profile.id,
+            email,
+            name: profile.displayName || profile.username,
+            provider: 'github'
+          };
+        }
+
+        return done(null, user);
+      } catch (error) {
+        return done(error, null);
+      }
+    }
+  )
+);
+
+passport.use(
+  new DiscordStrategy(
+    {
+      clientID: process.env.DISCORD_CLIENT_ID,
+      clientSecret: process.env.DISCORD_CLIENT_SECRET,
+      callbackURL: process.env.DISCORD_CALLBACK_URL,
+      scope: ['identify', 'email'],
+      passReqToCallback: true
+    },
+    async (req, accessToken, refreshToken, profile, done) => {
+      try {
+        const db = req.app.locals.db;
+
+        let user = await db.collection('users').findOne({
+          discordId: profile.id
+        });
+
+        if (!user) {
+          const email = profile.email || null;
+
+          const result = await db.collection('users').insertOne({
+            discordId: profile.id,
+            email: email ? email.toLowerCase() : null,
+            name: profile.username,
+            picture: profile.avatar
+              ? `https://cdn.discordapp.com/avatars/${profile.id}/${profile.avatar}.png`
+              : null,
+            provider: 'discord',
+            createdAt: new Date()
+          });
+
+          user = {
+            _id: result.insertedId,
+            discordId: profile.id,
+            email,
+            name: profile.username,
+            provider: 'discord'
+          };
+        }
+
+        return done(null, user);
+      } catch (error) {
+        return done(error, null);
+      }
+    }
+  )
+);
 
 module.exports = passport;
